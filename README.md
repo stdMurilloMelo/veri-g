@@ -35,8 +35,9 @@ Phase 1 in progress.
 
 Settled by checking the C compiler and MIPS behaviour:
 
-- Values are 32-bit (`BitVec 32`) and wrap on overflow. Comparisons and
-  division are signed.
+- Values are 32-bit (`BitVec 32`). Comparisons and division are signed.
+- `+`, `-` and unary `-` are undefined on signed overflow: the C compiler
+  emits `add`/`sub`, which trap in MARS. `*` wraps.
 - Booleans are C-style: `0` is false, anything else is true.
 - `&` and `|` evaluate both operands (no short-circuit).
 - Expressions are evaluated left to right. Function arguments are evaluated

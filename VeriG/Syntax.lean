@@ -6,8 +6,10 @@ assignment, I/O, conditionals and loops. Every phase 1 program is a valid
 G program.
 
 Design notes:
-* Values are `BitVec 32`, so arithmetic wraps around like MIPS. Comparisons
-  and division are signed.
+* Values are `BitVec 32`. Comparisons and division are signed.
+* `+`, `-` and unary `-` are undefined on signed overflow: the C compiler
+  emits MIPS `add`/`sub`, which trap, and MARS stops the program. `*` wraps
+  (MIPS `mul` never traps).
 * Booleans are C-style: `0` is false, anything else is true, and comparisons
   return `1` or `0`. Conditions are compared against zero, like `beq $zero`
   in the generated MIPS.
@@ -47,7 +49,7 @@ inductive BinOp where
 inductive Expr where
   | const (v : Val)
   | var (x : Ident)
-  | unop (op : UnOp) (e : Expr) 
+  | unop (op : UnOp) (e : Expr)
   | binop (op : BinOp) (e₁ e₂ : Expr)
   deriving Repr
 
@@ -73,5 +75,33 @@ inductive Event where
   deriving Repr, DecidableEq
 
 abbrev Trace := List Event
+
+/-! ## Operator semantics (shared by source and machine) -/
+
+/-- C-style truth value: `true ↦ 1`, `false ↦ 0`. -/
+def boolToVal (b : Bool) : Val :=
+  b.toNat
+
+def valToBool (v : Val) : Bool :=
+  v != 0
+
+def UnOp.eval : UnOp → Val → Option Val
+  | .neg, v => if BitVec.negOverflow v then none else some (-v)
+  | .not, v => some (boolToVal (v == 0))
+
+/-- `none` for addition and subtraction overflow; and division by zero. -/
+def BinOp.eval : BinOp → Val → Val → Option Val
+  | .add, a, b => if BitVec.saddOverflow a b then none else some (a.add b)
+  | .sub, a, b => if BitVec.ssubOverflow a b then none else some (a.sub b)
+  | .mul, a, b => some (a.mul b)
+  | .div, a, b => if b == 0 then none else some (a.sdiv b)
+  | .lt,  a, b => some (boolToVal (a.slt b))
+  | .gt,  a, b => some (boolToVal (b.slt a))
+  | .le,  a, b => some (boolToVal (a.sle b))
+  | .ge,  a, b => some (boolToVal (b.sle a))
+  | .eq,  a, b => some (boolToVal (a == b))
+  | .neq, a, b => some (boolToVal (a != b))
+  | .and, a, b => some (boolToVal (valToBool a && valToBool b))
+  | .or,  a, b => some (boolToVal (valToBool a || valToBool b))
 
 end VeriG
