@@ -1,0 +1,6 @@
+name = "VeriG"
+version = "0.1.0"
+defaultTargets = ["VeriG"]
+
+[[lean_lib]]
+name = "VeriG"
