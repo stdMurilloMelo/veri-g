@@ -1,8 +1,27 @@
 /-!
 # Syntax of G (phase 1: pure core)
 
-Write a short design note here in your own words: values, booleans,
-pure expressions, what is left out for later phases.
+Abstract syntax for the phase 1 subset of G: integer expressions,
+assignment, I/O, conditionals and loops. Every phase 1 program is a valid
+G program.
+
+Design notes:
+* Values are `BitVec 32`, so arithmetic wraps around like MIPS. Comparisons
+  and division are signed.
+* Booleans are C-style: `0` is false, anything else is true, and comparisons
+  return `1` or `0`. Conditions are compared against zero, like `beq $zero`
+  in the generated MIPS.
+* Expressions are pure: they read variables but change nothing. In full G,
+  assignment is an expression (`y = (x = 5) + 1`), evaluated left to right,
+  with function arguments evaluated right to left. That arrives in phase 3
+  with functions and arrays. Here assignment is a statement.
+* `&` and `|` evaluate both operands (no short-circuit), as in the C
+  compiler.
+* `/` by zero is undefined: MIPS leaves `lo` unchanged, so the result
+  depends on state the source program can't see. `INT_MIN / -1` is defined
+  and wraps to `INT_MIN`.
+* Phase 1 has no types: `leia` always reads an int and `escreva e` always
+  prints an int. `car`, declarations and typing come in phase 2.
 -/
 
 namespace VeriG
