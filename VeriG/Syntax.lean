@@ -94,7 +94,7 @@ def BinOp.eval : BinOp → Val → Val → Option Val
   | .add, a, b => if BitVec.saddOverflow a b then none else some (a.add b)
   | .sub, a, b => if BitVec.ssubOverflow a b then none else some (a.sub b)
   | .mul, a, b => some (a.mul b)
-  | .div, a, b => if b == 0 then none else some (a.sdiv b)
+  | .div, a, b => if b = 0 then none else some (a.sdiv b)
   | .lt,  a, b => some (boolToVal (a.slt b))
   | .gt,  a, b => some (boolToVal (b.slt a))
   | .le,  a, b => some (boolToVal (a.sle b))

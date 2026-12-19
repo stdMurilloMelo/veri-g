@@ -1,4 +1,5 @@
 import VeriG.Syntax
+import VeriG.Source
 
 /-!
 # Regression tests
@@ -88,5 +89,17 @@ abbrev INT_MIN : Val := BitVec.intMin 32
 #guard BinOp.eval .or 0 0 == some 0
 #guard BinOp.eval .or 0 5 == some 1
 #guard BinOp.eval .or 2 4 == some 1
+
+/-! ## Eval expressions -/
+#guard Expr.eval Store.empty (.const 7) == some 7
+#guard Expr.eval Store.empty (.var "x") == some 0
+#guard Expr.eval (Store.empty.set "x" 5) (.var "x") == some 5
+#guard Expr.eval (Store.empty.set "y" 3 |>.set "x" 5) (.var "y") == some 3
+#guard Expr.eval (Store.empty.set "y" 3 |>.set "x" 4) (.binop .mul  (.binop .add (.var "x") (.const 2))   (.const 3))   == some 18
+#guard Expr.eval (Store.empty.set "y" 3 |>.set "x" 4) (.binop .mul  (.binop .div (.var "x") (.const 0))   (.const 3))   == none
+#guard Expr.eval (Store.empty.set "y" 3 |>.set "x" 4) (.binop .gt   (.var "x")                              (.var "y")) == some 1
+#guard Expr.eval (Store.empty.set "y" 3 |>.set "x" 4) (.unop  .not  (.binop .gt (.var "x") (.var "y")))               == some 0
+#guard Expr.eval (Store.empty.set "x" 1)
+  (.binop .mul (.binop .add (.var "x") (.const INT_MAX)) (.const 2)) == none
 
 end VeriG.Tests
