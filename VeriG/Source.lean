@@ -74,5 +74,55 @@ inductive Exec : Stmt → Store → Trace → Store → Prop where
       Exec (.while c body) st₁ t₂ st₂ →
       Exec (.while c body) st (t₁ ++ t₂) st₂
 
+/-! ## Properties of the semantics -/
+def Stmt.noRead : Stmt → Bool
+  | .read _ => false
+  | .skip | .assign _ _ | .write _ | .writeStr _ | .newline => true
+  | .seq s₁ s₂ => noRead s₁ && noRead s₂
+  | .ifstmt _ s₁ s₂ => noRead s₁ && noRead s₂
+  | .while _ s => noRead s
+
+theorem Exec.det_noRead (hs : s.noRead = true)
+    (h₁ : Exec s st t₁ st₁) (h₂ : Exec s st t₂ st₂) :
+    t₁ = t₂ ∧ st₁ = st₂ := by
+  induction h₁ generalizing t₂ st₂
+  all_goals first | (cases h₂; simp; done) | skip
+  case read => simp [Stmt.noRead] at hs
+  case assign st e v x hv =>
+    cases h₂ with
+    | assign hv' => simp_all
+  case write st e v hv =>
+    cases h₂ with
+    | write hv' => simp_all
+  case seq s₁ st ta sta s₂ tb stb ha hb iha ihb =>
+    simp [Stmt.noRead] at hs
+    obtain ⟨hs₁, hs₂⟩ := hs
+    cases h₂ with
+    | seq ha' hb' =>
+      obtain ⟨rfl, rfl⟩ := iha hs₁ ha'
+      obtain ⟨rfl, rfl⟩ := ihb hs₂ hb'
+      simp
+  case ifstmtTrue hc hv _ ih =>
+    simp [Stmt.noRead] at hs
+    cases h₂ with
+    | ifstmtTrue _ _ h' => exact ih hs.1 h'
+    | ifstmtFalse hc' _ => simp_all
+  case ifstmtFalse hc _ ih =>
+    simp [Stmt.noRead] at hs
+    cases h₂ with
+    | ifstmtTrue hc' hv' _ => simp_all
+    | ifstmtFalse _ h' => exact ih hs.2 h'
+  case whileFalse hc =>
+    cases h₂ with
+    | whileFalse _ => simp
+    | whileTrue hc' hv' _ _ => simp_all
+  case whileTrue hc hv _ _ ihb ihl =>
+    simp only [Stmt.noRead] at hs
+    cases h₂ with
+    | whileFalse hc' => simp_all
+    | whileTrue _ _ hb' hl' =>
+      obtain ⟨rfl, rfl⟩ := ihb hs hb'
+      obtain ⟨rfl, rfl⟩ := ihl hs hl'
+      simp
 
 end VeriG
