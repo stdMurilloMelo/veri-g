@@ -42,19 +42,37 @@ inductive Exec : Stmt → Store → Trace → Store → Prop where
   | assign :
       Expr.eval st e = some v →
       Exec (.assign x e) st [] (st.set x v)
-  -- TODO: read       (hint: holds for *every* v; the trace records which one)
-  -- TODO: write
-  -- TODO: writeStr
-  -- TODO: newline
+  | read :
+      Exec (.read x) st [.readInt v] (st.set x v)
+  | write :
+      Expr.eval st e = some v →
+      Exec (.write e) st [.writeInt v] st
+  | writeStr :
+      Exec (.writeStr str) st [.writeStr str] st
+  | newline :
+      Exec .newline st [.newline] st
   | seq :
       Exec s₁ st t₁ st₁ →
       Exec s₂ st₁ t₂ st₂ →
       Exec (.seq s₁ s₂) st (t₁ ++ t₂) st₂
-  -- TODO: ifstmt, condition true   (what does "true" mean for a Val?)
-  -- TODO: ifstmt, condition false
+  | ifstmtTrue :
+      Expr.eval st c = some v →
+      v ≠ 0 →
+      Exec s₁ st t st' →
+      Exec (.ifstmt c s₁ s₂) st t st'
+  | ifstmtFalse :
+    Expr.eval st c = some 0 →
+    Exec s₂ st t st' →
+    Exec (.ifstmt c s₁ s₂) st t st'
   | whileFalse :
       Expr.eval st c = some 0 →
       Exec (.while c body) st [] st
-  -- TODO: whileTrue  (run the body once, then run the *whole loop* again)
+  | whileTrue :
+      Expr.eval st c = some v →
+      v ≠ 0 →
+      Exec body st t₁ st₁ →
+      Exec (.while c body) st₁ t₂ st₂ →
+      Exec (.while c body) st (t₁ ++ t₂) st₂
+
 
 end VeriG

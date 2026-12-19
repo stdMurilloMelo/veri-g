@@ -102,4 +102,36 @@ abbrev INT_MIN : Val := BitVec.intMin 32
 #guard Expr.eval (Store.empty.set "x" 1)
   (.binop .mul (.binop .add (.var "x") (.const INT_MAX)) (.const 2)) == none
 
+/-! ## Statement semantics: derivations by hand
+
+`Exec` is a `Prop`, so it can't be `#guard`ed. Instead, prove that specific
+programs run, by building their derivation trees from the `Exec` rules. -/
+
+/-- `x = 5; escreva x` -/
+example : Exec (.seq (.assign "x" (.const 5)) (.write (.var "x")))
+    Store.empty [.writeInt 5] (Store.empty.set "x" 5) := by
+  show Exec _ _ ([] ++ [.writeInt 5]) _
+  apply Exec.seq
+  · apply Exec.assign
+    rfl
+  · apply Exec.write
+    rfl
+
+/-- `x = 1; enquanto (x) x = x - 1`: the loop body runs exactly once. -/
+example : Exec (.seq (.assign "x" (.const 1))
+                     (.while (.var "x") (.assign "x" (.binop .sub (.var "x") (.const 1)))))
+    Store.empty [] ((Store.empty.set "x" 1).set "x" 0) := by
+  show Exec _ _ ([] ++ ([] ++ [])) _
+  apply Exec.seq
+  · apply Exec.assign
+    rfl
+  · apply Exec.whileTrue
+    · rfl
+    · simp [Store.set]
+    · apply Exec.assign
+      rfl
+    · show Exec _ _ ([] ++ []) _
+      apply Exec.whileFalse
+      rfl
+
 end VeriG.Tests
