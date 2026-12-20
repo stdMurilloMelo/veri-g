@@ -90,7 +90,7 @@ abbrev INT_MIN : Val := BitVec.intMin 32
 #guard BinOp.eval .or 0 5 == some 1
 #guard BinOp.eval .or 2 4 == some 1
 
-/-! ## Eval expressions -/
+/-! ## Expression evaluation -/
 #guard Expr.eval Store.empty (.const 7) == some 7
 #guard Expr.eval Store.empty (.var "x") == some 0
 #guard Expr.eval (Store.empty.set "x" 5) (.var "x") == some 5
@@ -104,8 +104,9 @@ abbrev INT_MIN : Val := BitVec.intMin 32
 
 /-! ## Statement semantics: derivations by hand
 
-`Exec` is a `Prop`, so it can't be `#guard`ed. Instead, prove that specific
-programs run, by building their derivation trees from the `Exec` rules. -/
+`Exec` is a `Prop`, so `#guard` can't check it. These examples prove that
+specific programs run by building their derivation trees from the `Exec`
+rules. -/
 
 /-- `x = 5; escreva x` -/
 example : Exec (.seq (.assign "x" (.const 5)) (.write (.var "x")))

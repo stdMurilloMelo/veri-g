@@ -3,13 +3,49 @@ import VeriG.Syntax
 /-!
 # Source semantics
 
-Write your design note here: what `Expr.eval` returns, what `none` means,
-what the `Exec` relation states, and that it only covers terminating runs.
+Big-step semantics of phase 1 G programs. This is the specification the
+compiler is proved against.
+
+## Stores
+
+A store is a total function `Ident → Val`. Variables never assigned read
+as `0`, so a lookup never fails. Phase 1 has no declarations. In phase 2
+the type checker will reject undeclared variables, and the store can stay
+total.
+
+## Expressions
+
+`Expr.eval s e : Option Val` is a function, since phase 1 expressions are
+pure: no assignment, no calls, no I/O. Subexpressions are evaluated left
+to right (via `do`), though purity makes the order unobservable here.
+`none` means undefined behaviour: signed overflow on `+`, `-` or unary `-`
+(MIPS `add`/`sub` trap), or division by zero. `none` propagates outward.
+
+## Statements
+
+`Exec s st t st'` says: running `s` from store `st` terminates, produces
+the I/O trace `t`, and ends in store `st'`.
+
+- Traces record observable events only: integers read by `leia`, and
+  integers, strings and newlines written by `escreva`/`novalinha`.
+- `leia x` is nondeterministic: `Exec.read` holds for every input `v`
+  and records `.readInt v`, so the trace fixes which input occurred.
+- Conditions follow C: `some 0` is false and `some v` with `v ≠ 0` is true.
+  An undefined condition (`none`) satisfies neither rule.
+- A program that hits undefined behaviour or diverges has no derivation,
+  so `Exec` says nothing about it. The small-step semantics of phase 3
+  will cover divergence.
+
+## Properties
+
+`Exec.det_noRead`: without `leia`, execution is deterministic. With
+`leia`, two runs with the same trace should end in the same store, but the
+proof needs a trace-prefix lemma and is postponed.
 -/
 
 namespace VeriG
 
-/-! ## Part A: stores and expressions -/
+/-! ## Stores and expressions -/
 
 /-- Total store: unassigned variables read as `0`. -/
 abbrev Store := Ident → Val
@@ -17,7 +53,7 @@ abbrev Store := Ident → Val
 def Store.empty : Store := fun _ => 0
 
 /-- `s.set x v` maps `x` to `v` and agrees with `s` everywhere else. -/
-def Store.set (s : Store) (x : Ident) (v : Val) : Store := 
+def Store.set (s : Store) (x : Ident) (v : Val) : Store :=
   fun y => if y = x then v else s y
 
 /-- `none` iff some operator application fails (overflow, division by zero). -/
@@ -32,7 +68,7 @@ def Expr.eval (s : Store) : Expr → Option Val
     let v₂ ← Expr.eval s e₂
     BinOp.eval op v₁ v₂
 
-/-! ## Part B: statements (big-step, with traces) -/
+/-! ## Statements (big-step, with traces) -/
 
 /-- `Exec s st t st'`: running `s` from store `st` terminates in store `st'`,
 producing trace `t`. -/

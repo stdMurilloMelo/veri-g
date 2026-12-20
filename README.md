@@ -13,23 +13,24 @@ Phase 1 in progress.
 | File | Content | Status |
 |------|---------|--------|
 | `VeriG/Syntax.lean` | AST, values, operators, I/O events | done |
-| `VeriG/Source.lean` | expression evaluator, big-step semantics with traces | todo |
-| `VeriG/Machine.lean` | stack machine, `Step` / `Steps` | todo |
+| `VeriG/Source.lean` | expression evaluator, big-step semantics with traces | done |
+| `VeriG/Tests.lean` | `#guard` tests, hand-built `Exec` derivations | done |
+| `VeriG/Machine.lean` | stack machine, `Step` / `Steps` | in progress |
 | `VeriG/Compiler.lean` | compiler from statements to stack code | todo |
 | `VeriG/Correctness.lean` | compiler correctness theorem | todo |
 
 ## Roadmap
 
-1. **Core.** Pure expressions, assignment, I/O, `se`, `enquanto`. Stack
-   machine target. Correctness for programs that terminate.
-2. **Types.** `int` and `car`, declarations, scoped blocks. Type checker
+1. Core: pure expressions, assignment, I/O, `se` and `enquanto`, compiled
+   to a stack machine. Correctness for programs that terminate.
+2. Types: `int` and `car`, declarations, scoped blocks, and a type checker
    proved sound.
-3. **G-V2.** Functions, recursion, globals, arrays. Expressions with
-   effects (assignment and calls as expressions). Small-step semantics so
-   programs that never terminate are covered too.
-4. **MIPS.** MIPS subset backend and a MIPS interpreter in Lean. Differential
-   tests against MARS.
-5. **Optional.** Optimizations, verified parser.
+3. G-V2: functions, recursion, globals and arrays. Assignment and calls
+   become expressions with effects. A small-step semantics covers programs
+   that never terminate.
+4. MIPS: a backend for a MIPS subset and a MIPS interpreter in Lean, tested
+   against MARS on the same programs.
+5. Optional: optimizations, a verified parser.
 
 ## Semantic decisions
 

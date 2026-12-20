@@ -89,7 +89,7 @@ def UnOp.eval : UnOp → Val → Option Val
   | .neg, v => if BitVec.negOverflow v then none else some (-v)
   | .not, v => some (boolToVal (v == 0))
 
-/-- `none` for addition and subtraction overflow; and division by zero. -/
+/-- `none` on signed overflow of `add` or `sub`, and on division by zero. -/
 def BinOp.eval : BinOp → Val → Val → Option Val
   | .add, a, b => if BitVec.saddOverflow a b then none else some (a.add b)
   | .sub, a, b => if BitVec.ssubOverflow a b then none else some (a.sub b)
